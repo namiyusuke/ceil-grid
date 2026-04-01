@@ -36,11 +36,14 @@ const ar = window.innerWidth / window.innerHeight
 
 const texture = await new THREE.TextureLoader().loadAsync(catImage)
 
+const imageAr = texture.image.width / texture.image.height
+
 const uniforms = {
   texture: { value: texture },
   time: { value: 0 },
   moveScale: { value: 3.0 },
   ar: { value: ar },
+  imageAr: { value: imageAr },
   pointer: { value: pointer },
 }
 

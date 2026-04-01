@@ -4,6 +4,7 @@ uniform sampler2D texture;
 uniform float time;
 uniform float moveScale;
 uniform float ar;
+uniform float imageAr;
 uniform vec2 pointer;
 varying vec2 vUv;
 
@@ -48,6 +49,14 @@ void main() {
   float move = 0.02 * d * moveScale;
   uv.x += move * cos(angle);
   uv.y += move * sin(angle);
+
+  // Cover-style UV adjustment (like CSS background-size: cover)
+  float ratio = ar / imageAr;
+  if (ratio > 1.0) {
+    uv.y = (uv.y - 0.5) / ratio + 0.5;
+  } else {
+    uv.x = (uv.x - 0.5) * ratio + 0.5;
+  }
 
   vec4 color = texture2D(texture, uv);
   gl_FragColor = color;
