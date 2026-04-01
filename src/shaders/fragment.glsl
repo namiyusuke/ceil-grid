@@ -1,0 +1,42 @@
+precision highp float;
+
+uniform sampler2D texture;
+uniform float time;
+uniform float moveScale;
+uniform float ar;
+uniform vec2 pointer;
+varying vec2 vUv;
+
+void main() {
+  vec2 uv = vUv;
+  vec2 suv = vUv;
+
+  // Aspect ratio correction so grid cells are square
+  suv.y -= 0.5;
+  suv.y /= ar;
+  suv.y += 0.5;
+
+ vec2 correctedPointer = pointer;
+correctedPointer.y -= 0.5;
+correctedPointer.y /= ar;
+correctedPointer.y += 0.5;
+
+  // Snap to grid
+  float div = 20.0;
+  float sx = ceil(suv.x * div) / div;
+  float sy = ceil(suv.y * div) / div;
+
+  // Direction & distance to pointer
+  vec2 diff = correctedPointer - vec2(sx, sy);
+  float angle = atan(diff.y, diff.x);
+  float d = 1.0 - min(length(diff) * 2.0, 1.0);
+  d = pow(d, 2.0);
+
+  // Displace UV toward pointer
+  float move = 0.02 * d * moveScale;
+  uv.x += move * cos(angle);
+  uv.y += move * sin(angle);
+
+  vec4 color = texture2D(texture, uv);
+  gl_FragColor = color;
+}
