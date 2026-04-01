@@ -14,6 +14,21 @@ const scene = new THREE.Scene()
 const camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 10)
 camera.position.z = 1
 
+function updateCamera(ar) {
+  if (ar >= 1) {
+    camera.left = -0.5 * ar
+    camera.right = 0.5 * ar
+    camera.top = 0.5
+    camera.bottom = -0.5
+  } else {
+    camera.left = -0.5
+    camera.right = 0.5
+    camera.top = 0.5 / ar
+    camera.bottom = -0.5 / ar
+  }
+  camera.updateProjectionMatrix()
+}
+
 // ── Shader material ──
 const pointer = new THREE.Vector2(0.5, 0.5)
 const pointerTarget = new THREE.Vector2(0.5, 0.5)
@@ -39,8 +54,19 @@ const geometry = new THREE.PlaneGeometry(1, 1)
 const mesh = new THREE.Mesh(geometry, material)
 scene.add(mesh)
 
+function updateMeshScale(ar) {
+  if (ar >= 1) {
+    mesh.scale.set(ar, 1, 1)
+  } else {
+    mesh.scale.set(1, 1 / ar, 1)
+  }
+}
+
+updateCamera(ar)
+updateMeshScale(ar)
+
 // ── Pointer tracking ──
-window.addEventListener('mousemove', (e) => {
+window.addEventListener('pointermove', (e) => {
   pointerTarget.x = e.clientX / window.innerWidth
   pointerTarget.y = 1.0 - e.clientY / window.innerHeight
 })
@@ -54,8 +80,11 @@ window.addEventListener('touchmove', (e) => {
 
 // ── Resize ──
 window.addEventListener('resize', () => {
+  const newAr = window.innerWidth / window.innerHeight
   renderer.setSize(window.innerWidth, window.innerHeight)
-  uniforms.ar.value = window.innerWidth / window.innerHeight
+  uniforms.ar.value = newAr
+  updateCamera(newAr)
+  updateMeshScale(newAr)
 })
 
 // ── Render loop ──
