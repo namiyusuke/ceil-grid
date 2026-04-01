@@ -12,14 +12,26 @@ void main() {
   vec2 suv = vUv;
 
   // Aspect ratio correction so grid cells are square
-  suv.y -= 0.5;
-  suv.y /= ar;
-  suv.y += 0.5;
+  if (ar >= 1.0) {
+    suv.y -= 0.5;
+    suv.y /= ar;
+    suv.y += 0.5;
+  } else {
+    suv.x -= 0.5;
+    suv.x *= ar;
+    suv.x += 0.5;
+  }
 
- vec2 correctedPointer = pointer;
-correctedPointer.y -= 0.5;
-correctedPointer.y /= ar;
-correctedPointer.y += 0.5;
+  vec2 correctedPointer = pointer;
+  if (ar >= 1.0) {
+    correctedPointer.y -= 0.5;
+    correctedPointer.y /= ar;
+    correctedPointer.y += 0.5;
+  } else {
+    correctedPointer.x -= 0.5;
+    correctedPointer.x *= ar;
+    correctedPointer.x += 0.5;
+  }
 
   // Snap to grid
   float div = 20.0;
